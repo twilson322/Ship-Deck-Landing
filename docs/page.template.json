@@ -1,0 +1,320 @@
+{
+  "summary": "A simulated drone landing on a frigate in heavy seas. Following the deck's motion from delayed radio data and leveling out just above it raises the landings inside every limit from {steadyInside}% to {followLevelInside}%.",
+  "coverAlt": "A frigate on a cobalt sea with the landing drone hovering over its flight deck",
+  "dek": "An unmanned aircraft has to land on the flight deck of a frigate in sea state 5, while the deck heaves, rolls and pitches under it. The landing spot rises faster than the aircraft's {limit} m/s touchdown limit {riseFraction}% of the time. I built the sea and ship simulation, a filter that tracks the deck from the ship's delayed and lossy radio data, a predictor that forecasts the deck's motion, and the aircraft and controller that land on it.",
+  "figures": [
+    {
+      "value": "{followLevelInside}%",
+      "label": "of {flightCount} simulated landings stay inside every touchdown limit when the aircraft follows the deck and levels out"
+    },
+    {
+      "value": "{steadyInside}%",
+      "label": "stay inside the limits when the aircraft descends steadily and ignores the deck"
+    },
+    {
+      "value": "{completeClosing99} m/s",
+      "label": "closing speed that 99% of landings stay under, against {steadyClosing99} m/s for a steady descent and a limit of {limit} m/s"
+    },
+    {
+      "value": "{timestampHeightCm} cm",
+      "label": "RMS error in the deck height the aircraft estimates from radio data that arrives {meanLatencyMs} ms late on average"
+    }
+  ],
+  "deckIntro": "Fly the landing with the study's own aircraft and controller, running live in your browser. Switch abilities on and off, set the wind and press Land. A landing counts if it closes at {limit} m/s or less, slides at {slidingLimit} m/s or less, touches within {positionLimit} m of the spot and is tilted by {tiltLimit}° or less against the deck.",
+  "deckNote": "The ship's motion is recorded simulation output for {demoMinutes} minutes of one sea. The gusts are new every time. The water surface is drawn from a {drawnWaves}-wave sea with the same spectrum to keep the page fast, and here the aircraft knows the deck exactly instead of through the radio. Drag the view to look around and scroll to zoom.",
+  "story": [
+    {
+      "heading": "Why Landing on a Ship Is Hard",
+      "text": "A ship in heavy seas heaves, rolls and pitches at the same time. The landing spot on a frigate sits {spotAft} m behind the ship's center, so pitch alone moves it up and down by meters. The aircraft can only touch down gently in the moments between large wave groups, so it has to see those moments coming."
+    },
+    {
+      "heading": "Predicting the Deck",
+      "text": "Every {decisionSpacing} s, the aircraft fits an autoregressive model, which predicts each sample from the {order} before it, to the last {window} s of the ship's motion data. The data arrives with sensor noise. Running the model forward gives the deck's height, rise speed, roll and pitch for the next {horizon} s."
+    },
+    {
+      "heading": "Choosing When to Land",
+      "text": "A descent takes {descentDuration} s, so the decision rests on the forecast for that moment. The aircraft commits only if the predicted rise speed leaves a {margin} m/s margin under the touchdown limit and the predicted deck tilt leaves {tiltMargin}° under its {tiltLimit}° limit. Otherwise it holds the hover and checks again."
+    },
+    {
+      "heading": "Knowing Where the Deck Is Now",
+      "text": "The ship radios the spot's height, rise speed and side-to-side position {packetRate} times a second, and the link delays, reorders and drops packets. A Kalman filter on the aircraft keeps an estimate of the deck's motion and how uncertain it is. It applies each packet at the time it was measured, even when newer ones arrived first, and runs a model of the deck's oscillations forward to the present."
+    },
+    {
+      "heading": "Flying the Landing",
+      "text": "The aircraft moves with the deck and closes the remaining height at {approachSpeed} m/s, slowing to {touchdownSpeed} m/s for the touchdown. In the last {levelHeightCm} cm it stops leaning into the wind so the skids meet the deck flat. Above 1 m it climbs away if the forecast turns bad, the radio goes quiet for a second or it drifts off the spot."
+    }
+  ],
+  "aircraft": [
+    "The landing aircraft is a {aircraftMass} kg quadrotor about 2.6 m across its rotors, with {thrustToWeight} times its weight in thrust. The simulation includes its rigid-body motion, the lag of its rotors, drag in a {windSpeed} m/s wind, gusts that grow in the ship's wake, and the extra lift near the deck.",
+    "Its controller runs {controlRate} times a second. An outer loop turns position and speed errors into an acceleration, an inner loop tilts the aircraft to produce it, and roll and pitch keep priority when a rotor runs out of thrust. Its own position is known to about {ownError} cm."
+  ],
+  "aircraftLabels": [
+    [
+      "body",
+      "Body"
+    ],
+    [
+      "battery",
+      "Battery"
+    ],
+    [
+      "arm",
+      "Arm"
+    ],
+    [
+      "motor",
+      "Motor"
+    ],
+    [
+      "propeller",
+      "Propeller"
+    ],
+    [
+      "landingGear",
+      "Landing Skids"
+    ],
+    [
+      "gnss",
+      "GNSS Antenna"
+    ],
+    [
+      "sensor",
+      "Downward Camera"
+    ]
+  ],
+  "results": [
+    {
+      "heading": "Following the Deck Raises Good Landings from {steadyInside}% to {followLevelInside}%",
+      "text": [
+        "I flew {flightCount} landings with each strategy, {flightsPerSea} in each of {flightSeas} seas, with the same waves and gusts every time. Each strategy adds one ability.",
+        "A steady descent fails mostly by meeting a rising deck too hard. Following the deck ends that, and what remains is tilt. Leveling out at the end removes most of the tilt failures and trades a few of them for sliding."
+      ],
+      "chart": "@strategyTable"
+    },
+    {
+      "heading": "Prediction Alone Does Not Help a Flying Aircraft",
+      "text": [
+        "Part 2 showed that a predictor could raise good landings from {successRandom}% to {successPredictor}% if the aircraft always touched down exactly {descentDuration} s after deciding. A flying aircraft that ignores the deck does not. The deck can be a meter higher or lower when it gets there, so it touches down early or late, at a moment the forecast was not about.",
+        "With the full aircraft, waiting for the predictor without following the deck gives {predictOnlyInside}%, no better than landing at once."
+      ],
+      "chart": "@touchdownSpeed"
+    },
+    {
+      "heading": "Prediction Pays Off in Heavier Seas",
+      "text": [
+        "In the sea state I designed for, the predictor adds nothing to an aircraft that already follows the deck, {designComplete}% against {designFollow}%. The larger the waves, the more often the deck is simply tilted too far to land on, and only waiting helps with that. At {heavyWaves} m waves the predictor raises good landings from {heavyFollow}% to {heavyComplete}%, and at {hugeWaves} m from {hugeFollow}% to {hugeComplete}%.",
+        "Each point is {seaStateFlights} landings."
+      ],
+      "chart": "@seaStates"
+    },
+    {
+      "heading": "Leveling Out Works Best {levelHeightCm} cm above the Deck",
+      "text": [
+        "Holding still in the wind takes about 5° of lean, which uses up half of the tilt limit. If the aircraft levels out, it lands flat, but the wind starts pushing it sideways. Starting higher leaves more time to slide. {levelHeightCm} cm gives the most good landings."
+      ],
+      "chart": "@levelHeight"
+    },
+    {
+      "heading": "Applying Each Packet at Its Measurement Time Cuts the Height Error from {holdHeightCm} cm to {timestampHeightCm} cm",
+      "text": [
+        "The ship measures the landing spot's height, rise speed and side-to-side position and radios them {packetRate} times a second, each packet stamped with the time it was measured. A packet takes {latencyBaseMs} ms plus a random extra delay averaging {jitterMeanMs} ms, so a slow one can arrive after the next. {lossPercent}% of packets are lost at random, and the link also drops out completely, {outagesPerMinute} time per minute on average, for {outageMean} s on average. Over {navSeeds} five-minute seas, {lostPercent}% of packets never arrived and {reorderedPercent}% arrived after a newer one.",
+        "Every {processingStep} s, four methods estimate where the spot is at that moment. The table scores them against the true motion, whose RMS is {truthHeightRms} m in height and {truthRiseRms} m/s in rise speed. The two filters use a model of the deck's motion and weigh each packet against it. Only the filter that applies packets at their measurement time accounts for the delay, and its height error is {timestampHeightPercent}% of the motion."
+      ],
+      "chart": "@navigationTable"
+    },
+    {
+      "heading": "Delay Barely Affects the Filter That Uses Measurement Times",
+      "text": [
+        "With no delay the two filters agree, at {zeroLatencyCm} cm. At {slowLatency} s average delay, the filter that applies packets on arrival treats data {slowLatency} s old as current and reaches {slowArrivalCm} cm, close to the newest packet as received at {slowHoldCm} cm. The filter that applies packets at their measurement time reaches {slowTimestampCm} cm, because it runs the deck model forward over the delay instead of ignoring it.",
+        "Random loss matters much less, because the next packet is only {packetSpacing} s behind. Raising it from {lossPercent}% to {highLoss}% moves that filter's height error from {timestampHeightCm} cm to {highLossCm} cm."
+      ],
+      "chart": "@latency"
+    },
+    {
+      "heading": "Outages Cause the Largest Errors",
+      "text": [
+        "{freshPercent}% of the time the newest packet is under {freshAge} s old, and the filter's height error is then {freshTimestampMm} mm RMS. During an outage every method has to work from old data. After one second without packets, the filter's error is {oneSecondTimestampCm} cm and the newest packet's is {oneSecondHoldCm} cm. The chart uses a logarithmic scale and stops where fewer than about ten outages lasted that long.",
+        "Moving the newest packet forward by its speed works for a few tenths of a second and then runs away. Its 99th-percentile height error is {extrapolate99Cm} cm, against {hold99Cm} cm for the packet as received, but over a whole run its RMS error is the largest of the four, and outages account for the difference."
+      ],
+      "chart": "@packetAge"
+    },
+    {
+      "heading": "The Filter Tracks the Deck, and the Autoregressive Model Still Picks the Moment",
+      "text": [
+        "The filter's deck model can also forecast. {descentDuration} s ahead, it gives {forecastRiseError}% RMS error in rise speed, against {riseError}% for the autoregressive model from Part 2, which is fitted to the last {window} s of the actual motion. Errors are percentages of each motion's RMS, and the filter's forecast also starts from data about {meanLatencyMs} ms old.",
+        "So each does the job it is better at. The autoregressive model decides when to commit to a landing, and the filter supplies where the deck is at each moment of the descent, which the landing controller in Part 4 will follow."
+      ],
+      "chart": "@forecastTable"
+    },
+    {
+      "heading": "If Every Descent Took Exactly {descentDuration} s, Prediction Would Give {successPredictor}%",
+      "text": [
+        "Across {predictionSeeds} thirty-minute seas, I checked every {decisionSpacing} s what would happen if the aircraft committed then. It touches down {descentDuration} s later at {descentSpeed} m/s, and the landing counts if the closing speed is at most {limit} m/s and the deck is tilted less than {tiltLimit}°.",
+        "At a random moment, {successRandom}% of these landings stay inside the limits. When the predictor has to allow the landing first, {successPredictor}% do. It allows a landing {allowedPercent}% of the time, so the aircraft waits {meanWait} s on average. The chart shows how fast the deck is rising at touchdown. Anything right of the dashed line pushes the closing speed over the limit."
+      ],
+      "chart": "@closingSpeed"
+    },
+    {
+      "heading": "The Deck's Rise Speed Is Forecast {descentDuration} s Ahead with {riseError}% RMS Error",
+      "text": [
+        "Error is the RMS difference between the forecast and the noise-free motion that followed, as a percentage of the motion's own RMS. The fit never sees the motion it is scored on. Assuming the deck keeps its current speed gives {persistError}% at {descentDuration} s, because by then the deck is usually moving the other way.",
+        "The same model fitted once on an hour of a different sea of the same sea state does better, {offlineError}% at {descentDuration} s, because it has more data. The {window} s window gives up that accuracy so it can follow a sea that changes, which a fixed model cannot. At {descentDuration} s, height is forecast with {heightError}% error and roll with {rollError}%."
+      ],
+      "chart": "@predictionError"
+    },
+    {
+      "heading": "A {margin} m/s Margin Keeps {successPredictor}% of Landings inside the Limits",
+      "text": [
+        "The predictor allows a landing only if its forecast leaves a margin under the limit. A larger margin rejects more forecasts that turn out wrong, and makes the aircraft wait longer.",
+        "I chose the smallest margin that keeps at least {successTarget}% of allowed landings inside the limits. Even the largest margin tested keeps the average wait under {longestWait} s, because calm moments come often in this sea. The tradeoff will tighten when Part 4 simulates the descent itself."
+      ],
+      "chart": "@marginTable"
+    },
+    {
+      "heading": "The Simulated Sea Matches Its Target Spectrum",
+      "text": [
+        "The sea is the sum of {waveCount} waves: {frequencySlices} frequency slices of the JONSWAP spectrum, a standard model of wind-driven seas, each split into {directionsPerSlice} directions of equal energy with the cosine-squared spread used for wind seas. Each wave has a random frequency inside its slice, a random direction inside its band, a random phase and a Rayleigh-distributed height.",
+        "Averaged over {seedCount} thirty-minute records, the measured spectrum is within {spectrumDifference}% of the target at every frequency that holds at least {comparisonFloor}% of the peak energy, and its peak is at {peakMeasured} rad/s against {peakTarget} rad/s. Seen from the moving ship, waves arrive more often and the peak moves to {onBoardPeak} rad/s, against {onBoardPeakPredicted} rad/s predicted. The bins are {binWidth} rad/s wide."
+      ],
+      "chart": "@spectrum"
+    },
+    {
+      "heading": "Ship Motion Matches the Prediction within {motionDifferenceBound}%",
+      "text": [
+        "The prediction integrates the directional wave spectrum against the ship's response in each axis. It uses no random numbers, so it checks the simulation independently. The ship is a box-shaped hull {shipLength} m long and {shipBeam} m wide at {shipSpeedKn} knots, with the waves arriving {waveFromDeg}° off the bow.",
+        "The table compares it with the average over {seedCount} thirty-minute records. Every difference is within {largestStandardErrors} standard errors of zero, which is consistent with random scatter."
+      ],
+      "chart": "@motionTable"
+    },
+    {
+      "heading": "{directionsPerSlice} Directions per Slice Keep Roll from Depending on Where a Few Waves Point",
+      "text": [
+        "Roll responds strongly to waves from some directions and barely to others. With one direction per slice, each sea's roll depends on where a handful of waves happen to point, and that difference stays however long the sea is recorded.",
+        "The chart shows the standard deviation, between {directionSeeds} seas, of each motion's long-run variance. With one direction per slice it is {roll1Scatter}% for roll, more than the {idealRollScatter}% that a single thirty-minute record of an ideal sea shows. With {directionsPerSlice} directions it is {rollDefaultScatter}%."
+      ],
+      "chart": "@directions"
+    },
+    {
+      "heading": "{frequencySlices} Frequency Slices Make 30-Minute Records Vary like an Ideal Sea",
+      "text": [
+        "An ideal sea here is a random process with exactly the target spectrum. Its record-to-record scatter follows from the spectrum, so it is the reference for the simulated one. This study uses waves from one direction, so it measures frequency resolution alone.",
+        "A thirty-minute record can only tell apart frequencies {resolution} rad/s apart. With 200 slices, each slice was {slice200} rad/s wide, so one random wave height set the energy of a whole slice, and records varied {spread200Waves} times as much as an ideal sea in wave height and {spread200Roll} times as much in roll. With {frequencySlices} slices of {sliceDefault} rad/s the scatter is {spreadDefaultWaves} and {spreadDefaultRoll} times the ideal. The full sea, with {directionsPerSlice} directions per slice, scatters {fullSeaWaveSpread} and {fullSeaRollSpread} times the ideal."
+      ],
+      "chart": "@components"
+    },
+    {
+      "heading": "Random Frequency Spacing Stops the Wave Groups from Repeating",
+      "text": [
+        "With evenly spaced frequencies, every wave group comes back after 2π divided by the spacing: {repeatMinutes} minutes here and {repeatMinutes200} minutes with 200 slices. A Monte Carlo campaign would then meet the same calm moments over and over.",
+        "Placing each wave at a random frequency inside its slice removes the repeat. The chart shows how closely the wave groups at each time lag match those at the start. At {repeatMinutes} minutes the match is {evenMatch} for the evenly spaced sea and {randomMatch} for the randomly spaced one, which is chance agreement over this record length."
+      ],
+      "chart": "@repetition"
+    }
+  ],
+  "log": [
+    {
+      "title": "The Predictor Stopped Helping Once the Aircraft Could Fly",
+      "symptom": "Part 2 promised {successPredictor}% good landings with the predictor. The first full flights with it gave about half that.",
+      "cause": "Part 2 assumed the aircraft touches down exactly {descentDuration} s after it commits. In flight, the time depends on where the deck is, so the forecast was for the wrong moment.",
+      "fix": "The aircraft now follows the deck, which removes the deck's rise speed from the touchdown. The predictor's job became choosing moments when the deck is not tilted too far."
+    },
+    {
+      "title": "Good Landings Failed for the Aircraft's Own Lean",
+      "symptom": "With the deck followed closely, {followTiltFail}% of landings were still tilted too far, although the deck itself was within its limit.",
+      "cause": "I had judged tilt as if the aircraft were level. It leans about 5° into the wind to stay in place and more when it follows the deck sideways, and that adds to the deck's tilt.",
+      "fix": "I first tried predicting the lean, which changed almost nothing. Leveling out in the last {levelHeightCm} cm cut the tilt failures to {levelTiltFail}%."
+    },
+    {
+      "title": "The Filter Reported Three Times Its Actual Error",
+      "symptom": "A Kalman filter also estimates its own error variance. If that estimate is right, the squared error divided by it averages 1. On the simulated deck it averaged {nees}.",
+      "cause": "On a deck generated from the filter's own model, the same code averages 1 within 10%, so the arithmetic is right and the model is off. It is {modeCount} lightly damped oscillators fitted to the deck's spectrum, and it matches the spectrum's area within {modelVarianceDiff}%. But an oscillator's spectrum falls only as one over frequency to the fourth power above its peak, and the deck's falls much faster. At {tailFrequency} rad/s the model holds {tailRatio} times the deck's energy, so it expects more fast, unpredictable motion than the deck has.",
+      "fix": "Scaling the model's process noise down to {smallScale} times the fitted value brings the average to {smallScaleNees}, but changes the height error by at most {scaleHeightChange}% and makes the rise speed error worse. I kept the fitted model. A filter that overstates its uncertainty errs on the safe side if Part 4 uses that uncertainty to decide whether the deck estimate is good enough to land on."
+    },
+    {
+      "title": "A Short Trial Ranked Extrapolation Too High",
+      "symptom": "My first 200-second trial in one sea had moving the newest packet forward by its speed well ahead of using the packet as received.",
+      "cause": "That stretch had only short outages. Extrapolating a speed for more than about a second runs far off, and the long outages that cause this are rare enough to miss in a few minutes of data.",
+      "fix": "The study now runs {navSeeds} seas of {navMinutes} minutes, reports the 99th percentile next to the RMS, and sorts errors by the age of the newest packet so outages show separately. Over the full study, extrapolation has the largest RMS error of the four methods."
+    },
+    {
+      "title": "Fixed Wave Heights Made Every Record Look Alike",
+      "symptom": "My first sea gave each wave the fixed height set by the spectrum. With 200 slices, thirty-minute records varied only {fixed200Waves} times as much as an ideal sea in wave height.",
+      "cause": "With fixed heights, only the timing of each wave is random, and timing cannot change how much energy a record holds. In the ocean, wave energy arrives in random groups, so records differ. Tucker, Challenor and Carter described this error in 1984.",
+      "fix": "Each wave's height now follows a Rayleigh distribution, which makes the sea a Gaussian random process with natural wave groups. That change exposed the next problem."
+    },
+    {
+      "title": "200 Slices Made Every Record a Different Sea State",
+      "symptom": "With random heights and 200 slices, records varied {spread200Waves} times as much as an ideal sea in wave height and {spread200Roll} times as much in roll.",
+      "cause": "Each slice was {slice200} rad/s wide, wider than the {resolution} rad/s a thirty-minute record can resolve. Its one random height set the energy of the whole slice for the whole record, so each seed was effectively a slightly different sea state.",
+      "fix": "I measured the scatter at five slice counts and chose {frequencySlices}, the count whose slices match the record resolution. With {directionsPerSlice} directions per slice, the full sea now scatters {fullSeaWaveSpread} times the ideal in wave height and {fullSeaRollSpread} times in roll."
+    },
+    {
+      "title": "A Pass Check from My Plan Would Have Failed a Correct Sea",
+      "symptom": "The plan required every thirty-minute record to match the target wave height within 2% and each motion's RMS within 5%.",
+      "cause": "An ideal sea varies more than that from one record to the next: one standard deviation is {singleRecordHs}% in significant wave height and {singleRecordRoll}% in roll RMS. A correct sea would fail the wave-height check {hsCheckFailPercent}% of the time and the roll check {rollCheckFailPercent}% of the time.",
+      "fix": "The checks now compare the average over many records with the prediction, with a tolerance set by the predicted scatter, and check that the scatter itself matches an ideal sea."
+    },
+    {
+      "title": "The Evenly Spaced Sea Came Back Shifted, Not Repeated",
+      "symptom": "My first repeat check correlated the surface height with itself one period later and got {evenSurfaceCorrelation} for the evenly spaced sea, where I expected 1.",
+      "cause": "Slice centers are not whole multiples of the spacing, so after one period every wave has advanced by the same extra phase. The wave groups line up exactly, but the surface under them is shifted.",
+      "fix": "The check now compares the complex envelope, which follows the wave groups and ignores a common phase shift. It reads {evenMatch} for the evenly spaced sea."
+    },
+    {
+      "title": "Waves from Many Directions Made Roll Differ Too Much between Seas",
+      "symptom": "When I spread the waves over a range of directions, roll in different seas differed far more than an ideal sea allows, while wave height did not.",
+      "cause": "Each slice had one wave with one random direction. Only waves from some directions excite roll, so a sea's roll depended on where a small number of waves happened to point. With one direction per slice, the standard deviation of roll variance between seas was {roll1Scatter}%, before any record-to-record scatter.",
+      "fix": "Each slice is now split into {directionsPerSlice} bands of equal energy with one wave in each, so every slice covers the whole spread. The standard deviation is now {rollDefaultScatter}%."
+    },
+    {
+      "title": "A Faster Wave Sum Lost the Start Time",
+      "symptom": "With {waveCount} waves, I sped up the wave sum by reusing the exponentials of one block of time for every block. The repeat test then reported that the randomly spaced sea's wave groups came back {repeatMinutes} minutes later, which should be impossible.",
+      "cause": "Each block was rotated by its offset from the first sample instead of by its absolute time, so any record that did not start at zero was silently shifted back to zero. Every study so far started at zero, which hid the bug. The repeat test was the first to start later.",
+      "fix": "Each block is now rotated by its absolute start time. A new test compares the blockwise sum with the direct sum on time grids that start away from zero."
+    }
+  ],
+  "testIntro": "{testCount} automated tests check the claims the results depend on. They all run with runAllTests.",
+  "tests": [
+    "The random number generator reproduces L'Ecuyer's published MRG32k3a values and its jump matrices, so a seed always gives the same sea.",
+    "The spectrum's area gives the target wave height and it peaks at the target period.",
+    "Wave directions follow the cosine-squared spread, and a single-direction sea gives no roll in head seas.",
+    "Over 20 thirty-minute records, the wave variance, the spectrum's peak and its shape match the target, and the record-to-record scatter is close to an ideal sea's.",
+    "With evenly spaced frequencies the wave groups repeat. With random spacing they do not.",
+    "Encounter frequency is correct in head, beam and following seas. Head seas cause no roll and beam seas cause no pitch.",
+    "In a very long wave the landing spot rises and falls with the water under it, which checks the signs and lever arms of roll and pitch.",
+    "The closed-form ship motion equals a numerical integration of its equations, including for waves the ship overtakes.",
+    "The landing spot's velocity and acceleration equal the time derivatives of its position, and the spot stays fixed to the hull.",
+    "The blockwise wave sum equals the direct sum, on time grids that start at zero and away from it.",
+    "Over 20 thirty-minute records, every ship motion matches the spectral prediction within three standard errors.",
+    "The autoregressive fit recovers a known process, and forecasts a noise-free sum of sinusoids exactly.",
+    "Measured deck signals carry the requested sensor noise, reproducibly for each seed.",
+    "Out-of-range parameters are rejected with a message that names them.",
+    "The radio link loses the requested share of packets, adds the requested mean delay, delivers some packets after newer ones, and with outages loses the extra share they should.",
+    "The oscillator model of the deck matches the variance of the deck's height and side-to-side motion and of their rates within 5%, and one exact time step leaves its covariance unchanged.",
+    "Applying packets at their measurement time gives the same estimate however late or out of order they arrive. With no delay, both filters agree.",
+    "On a deck that moves exactly as the filter's model says, with sensor noise, delay, loss and outages, the filter's variance matches its squared error within 10% on average.",
+    "With no thrust and no air the aircraft falls at g and keeps its spin energy and angular momentum, and a hover is an equilibrium.",
+    "Rotor commands stay inside their limits for large random errors, and small errors give the force the controller asked for.",
+    "On a deck that heaves as a sine wave, following it keeps the closing speed near the commanded one, and a forecast of too much tilt keeps the aircraft from landing."
+  ],
+  "notes": [
+    {
+      "heading": "Where the Numbers Come From",
+      "text": "Every number on this page is computed by tools/export_web_data.py from the saved studies in results/. All studies run from one parameter file, so anyone can repeat them."
+    },
+    {
+      "heading": "About the Landing Above",
+      "text": "The aircraft and controller in your browser are a port of the study's code. A check script flies the same landings in both and compares touchdown time, closing speed and tilt."
+    },
+    {
+      "heading": "What the Model Leaves Out",
+      "text": "The hull is a box, the ship does not yaw, surge or sway, roll damping is linear, and the waves are linear in deep water. The radio link's delays, losses and outages are random draws from simple distributions, not a model of a particular radio. The ship's wake is stronger turbulence near the deck, not a computed flow around the hangar. A landing ends at first contact, so bouncing and sliding afterward are not simulated."
+    },
+    {
+      "heading": "References",
+      "text": "Hasselmann et al. (1973), the JONSWAP spectrum. Tucker, Challenor and Carter (1984), on simulating random seas. L'Ecuyer (1999), the MRG32k3a random number generator. US Army Corps of Engineers CETN-I-28 (1985), cosine-squared directional spreading for wind seas. Kalman (1960), the Kalman filter. Van Loan (1978), computing the discrete-time model of a continuous system with noise."
+    }
+  ],
+  "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('prediction')   % about 6 minutes\nrunStudy('navigation')   % about 6 minutes\nrunStudy('landing')      % about 40 minutes\nrunStudy('seaStates')    % about 60 minutes\nrunStudy('demo')         % under a minute\nrunStudy('sea')          % about 15 minutes\nrunStudy('directions')   % about 5 minutes\nrunStudy('components')   % about 10 minutes",
+  "navIntro": "The ship's radio data reaches the aircraft about {meanLatencyMs} ms late, and sometimes not at all. The rings over the deck show where each method puts the landing spot right now. Switch to a slower link to see how much the delay matters."
+}
