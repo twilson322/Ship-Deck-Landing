@@ -1,18 +1,18 @@
 function estimate = estimateDeck(method, packets, queryTick, tables, model, noiseSd, bufferTicks)
-%ESTIMATEDECK Estimates of one deck coordinate and its rate at each query tick, from the ship packets
-%   that have arrived by then. Times are whole ticks of tables.step seconds.
+%ESTIMATEDECK Estimates of one deck coordinate and its rate at each query tick, from the ship
+%   packets that have arrived by then. Times are whole ticks of tables.step seconds.
 %
-%   packets.sendTick, packets.arrivalTick (Inf if lost), packets.position and packets.velocity hold one
-%   row per packet. method is one of:
-%     'hold'               the newest packet's values, as if they were current
-%     'extrapolate'        the newest packet's position moved forward by its velocity times its age
-%     'filterOnArrival'    a Kalman filter that applies each packet when it arrives, ignoring its delay
-%     'filterAtTimestamp'  a Kalman filter that applies each packet at the time it was measured. A packet
+%   packets.sendTick, packets.arrivalTick (Inf if lost), packets.position and packets.velocity hold
+%   one row per packet. method is one of:
+%     'hold' the newest packet's values, as if they were current 'extrapolate' the newest packet's
+%     position moved forward by its velocity times its age 'filterOnArrival' a Kalman filter that
+%     applies each packet when it arrives, ignoring its delay 'filterAtTimestamp' a Kalman filter
+%     that applies each packet at the time it was measured. A packet
 %                          that arrives after a newer one is inserted in time order and every later
 %                          packet is applied again, so the result equals processing all packets in
 %                          time order. Packets older than bufferTicks behind the newest are dropped.
-%   The filter estimates are predicted forward from the newest packet to the query time with the deck
-%   model, and estimate.variance is the filter's variance of the position estimate.
+%   The filter estimates are predicted forward from the newest packet to the query time with the
+%   deck model, and estimate.variance is the filter's variance of the position estimate.
 received = find(isfinite(packets.arrivalTick));
 [~, order] = sortrows([packets.arrivalTick(received), packets.sendTick(received)]);
 received = received(order);
@@ -25,8 +25,9 @@ estimate.droppedAsTooOld = 0;
 if any(strcmp(method, {'hold', 'extrapolate'}))
     newest = 0;
     next = 1;
-    for q = 1:queryCount
-        while next <= numel(received) && packets.arrivalTick(received(next)) <= queryTick(q)
+    for queryIndex = 1:queryCount
+        while next <= numel(received) && ...
+            packets.arrivalTick(received(next)) <= queryTick(queryIndex)
             candidate = received(next);
             if newest == 0 || packets.sendTick(candidate) > packets.sendTick(newest)
                 newest = candidate;
@@ -34,11 +35,12 @@ if any(strcmp(method, {'hold', 'extrapolate'}))
             next = next + 1;
         end
         if newest > 0
-            estimate.velocity(q) = packets.velocity(newest);
-            estimate.position(q) = packets.position(newest);
+            estimate.velocity(queryIndex) = packets.velocity(newest);
+            estimate.position(queryIndex) = packets.position(newest);
             if strcmp(method, 'extrapolate')
-                age = (queryTick(q) - packets.sendTick(newest)) * tables.step;
-                estimate.position(q) = estimate.position(q) + packets.velocity(newest) * age;
+                age = (queryTick(queryIndex) - packets.sendTick(newest)) * tables.step;
+                estimate.position(queryIndex) = estimate.position(queryIndex) + ...
+                    packets.velocity(newest) * age;
             end
         end
     end
@@ -69,8 +71,8 @@ posteriorState = zeros(n, capacity);
 posteriorCovariance = zeros(n, n, capacity);
 used = 0;
 next = 1;
-for q = 1:queryCount
-    while next <= numel(received) && packets.arrivalTick(received(next)) <= queryTick(q)
+for queryIndex = 1:queryCount
+    while next <= numel(received) && packets.arrivalTick(received(next)) <= queryTick(queryIndex)
         packet = received(next);
         next = next + 1;
         if atTimestamp
@@ -91,33 +93,39 @@ for q = 1:queryCount
         tick(slot) = packetTick;
         measured(:, slot) = [packets.position(packet); packets.velocity(packet)];
         used = used + 1;
-        for i = slot:used
-            if i == 1
+        for arrival = slot:used
+            if arrival == 1
                 state = zeros(n, 1);
                 covariance = model.stationaryCovariance;
             else
-                [state, covariance] = predict(posteriorState(:, i - 1), posteriorCovariance(:, :, i - 1), tick(i) - tick(i - 1), tables);
+                [state, covariance] = predict(posteriorState(:, arrival - 1), ...
+                    posteriorCovariance(:, :, arrival - 1), tick(arrival) - tick(arrival - 1), ...
+                    tables);
             end
-            gain = covariance * measurementRows' / (measurementRows * covariance * measurementRows' + measurementNoise);
-            posteriorState(:, i) = state + gain * (measured(:, i) - measurementRows * state);
+            gain = covariance * measurementRows' / ...
+                (measurementRows * covariance * measurementRows' + measurementNoise);
+            posteriorState(:, arrival) = state + ...
+                gain * (measured(:, arrival) - measurementRows * state);
             covariance = (eye(n) - gain * measurementRows) * covariance;
-            posteriorCovariance(:, :, i) = (covariance + covariance') / 2;
+            posteriorCovariance(:, :, arrival) = (covariance + covariance') / 2;
         end
     end
     if used == 0
-        estimate.variance(q) = model.positionRow * model.stationaryCovariance * model.positionRow';
+        estimate.variance(queryIndex) = model.positionRow * model.stationaryCovariance * ...
+            model.positionRow';
         continue
     end
-    age = queryTick(q) - tick(used);
+    age = queryTick(queryIndex) - tick(used);
     state = posteriorState(:, used);
     covariance = posteriorCovariance(:, :, used);
     if age > maxSteps
         [state, covariance] = predict(state, covariance, age - maxSteps, tables);
         age = maxSteps;
     end
-    estimate.position(q) = positionRows(age + 1, :) * state;
-    estimate.velocity(q) = velocityRows(age + 1, :) * state;
-    estimate.variance(q) = positionRows(age + 1, :) * covariance * positionRows(age + 1, :)' + positionNoise(age + 1);
+    estimate.position(queryIndex) = positionRows(age + 1, :) * state;
+    estimate.velocity(queryIndex) = velocityRows(age + 1, :) * state;
+    estimate.variance(queryIndex) = positionRows(age + 1, :) * covariance * ...
+        positionRows(age + 1, :)' + positionNoise(age + 1);
 end
 end
 

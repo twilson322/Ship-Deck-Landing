@@ -1,35 +1,41 @@
-function study = seaStateStudy(p)
+function study = seaStateStudy(parameters)
 %SEASTATESTUDY The complete strategy and the one without prediction, in calmer and heavier seas.
 %   The peak period grows with the square root of the wave height, which keeps the waves' steepness.
-%   The wind stays as set in p.wind.
-s = p.landingStudy;
-start_s = s.firstStart_s + s.startSpacing_s * (0:s.landingsPerSea - 1);
+%   The wind stays as set in parameters.wind.
+landingStudy = parameters.landingStudy;
+start_s = landingStudy.firstStart_s + landingStudy.startSpacing_s * ...
+    (0:landingStudy.landingsPerSea - 1);
 strategies = shipland.analysis.landingStrategies();
 compared = {'followLevel', 'complete'};
-counts = zeros(numel(s.waveHeightSweep_m), numel(compared));
-aborts = zeros(numel(s.waveHeightSweep_m), 1);
-notLanded = zeros(numel(s.waveHeightSweep_m), 1);
-duration = cell(numel(s.waveHeightSweep_m), 1);
-for h = 1:numel(s.waveHeightSweep_m)
-    q = p;
-    q.sea.significantWaveHeight_m = s.waveHeightSweep_m(h);
-    q.sea.peakPeriod_s = p.sea.peakPeriod_s * sqrt(s.waveHeightSweep_m(h) / p.sea.significantWaveHeight_m);
-    for seed = 1:s.sweepSeedCount
-        data = shipland.aircraft.landingData(q, seed);
-        for k = 1:numel(compared)
-            r = shipland.aircraft.flyLandings(data, start_s, strategies.(compared{k}), q, seed);
-            counts(h, k) = counts(h, k) + sum(r.inLimits);
+counts = zeros(numel(landingStudy.waveHeightSweep_m), numel(compared));
+aborts = zeros(numel(landingStudy.waveHeightSweep_m), 1);
+notLanded = zeros(numel(landingStudy.waveHeightSweep_m), 1);
+duration = cell(numel(landingStudy.waveHeightSweep_m), 1);
+for waveHeightIndex = 1:numel(landingStudy.waveHeightSweep_m)
+    variant = parameters;
+    variant.sea.significantWaveHeight_m = landingStudy.waveHeightSweep_m(waveHeightIndex);
+    variant.sea.peakPeriod_s = parameters.sea.peakPeriod_s * ...
+        sqrt(landingStudy.waveHeightSweep_m(waveHeightIndex) / ...
+        parameters.sea.significantWaveHeight_m);
+    for seed = 1:landingStudy.sweepSeedCount
+        data = shipland.aircraft.landingData(variant, seed);
+        for comparedIndex = 1:numel(compared)
+            flights = shipland.aircraft.flyLandings(data, start_s, ...
+                strategies.(compared{comparedIndex}), variant, seed);
+            counts(waveHeightIndex, comparedIndex) = counts(waveHeightIndex, comparedIndex) + ...
+                sum(flights.inLimits);
         end
-        aborts(h) = aborts(h) + sum(r.aborts);
-        notLanded(h) = notLanded(h) + sum(~r.landed);
-        duration{h} = [duration{h}, r.duration_s(r.landed)];
+        aborts(waveHeightIndex) = aborts(waveHeightIndex) + sum(flights.aborts);
+        notLanded(waveHeightIndex) = notLanded(waveHeightIndex) + sum(~flights.landed);
+        duration{waveHeightIndex} = [duration{waveHeightIndex}, flights.duration_s(flights.landed)];
     end
-    fprintf('wave height %.2f m: %s inside the limits\n', s.waveHeightSweep_m(h), mat2str(counts(h, :)));
+    fprintf('wave height %.2f m: %s inside the limits\n', ...
+        landingStudy.waveHeightSweep_m(waveHeightIndex), mat2str(counts(waveHeightIndex, :)));
 end
-study.parameters = p;
-study.waveHeight_m = s.waveHeightSweep_m;
+study.parameters = parameters;
+study.waveHeight_m = landingStudy.waveHeightSweep_m;
 study.compared = compared;
-study.flightsPerHeight = s.sweepSeedCount * s.landingsPerSea;
+study.flightsPerHeight = landingStudy.sweepSeedCount * landingStudy.landingsPerSea;
 study.inLimits = counts;
 study.aborts = aborts;
 study.notLanded = notLanded;

@@ -1,42 +1,50 @@
-function study = landingStudy(p)
+function study = landingStudy(parameters)
 %LANDINGSTUDY Full flights to the deck under each landing strategy, in the same seas and gusts.
-%   Every strategy flies the same p.landingStudy.seedCount * p.landingStudy.landingsPerSea landings.
-%   The complete strategy is also repeated at each height in p.landingStudy.levelHeightSweep_m, on the
-%   first p.landingStudy.sweepSeedCount seas. Histories of a few landings are kept for the page.
-s = p.landingStudy;
-start_s = s.firstStart_s + s.startSpacing_s * (0:s.landingsPerSea - 1);
+%   Every strategy flies the same parameters.landingStudy.seedCount *
+%   parameters.landingStudy.landingsPerSea landings. The complete strategy is also repeated at each
+%   height in parameters.landingStudy.levelHeightSweep_m, on the first
+%   parameters.landingStudy.sweepSeedCount seas. Histories of a few landings are kept for the page.
+landingStudyParameters = parameters.landingStudy;
+start_s = landingStudyParameters.firstStart_s + ...
+    landingStudyParameters.startSpacing_s * (0:landingStudyParameters.landingsPerSea - 1);
 strategies = shipland.analysis.landingStrategies();
 names = fieldnames(strategies);
-flights = cell(numel(names), s.seedCount);
-sweep = cell(numel(s.levelHeightSweep_m), s.sweepSeedCount);
-for seed = 1:s.seedCount
-    data = shipland.aircraft.landingData(p, seed);
-    for k = 1:numel(names)
-        flights{k, seed} = shipland.aircraft.flyLandings(data, start_s, strategies.(names{k}), p, seed);
+flights = cell(numel(names), landingStudyParameters.seedCount);
+sweep = cell(numel(landingStudyParameters.levelHeightSweep_m), ...
+    landingStudyParameters.sweepSeedCount);
+for seed = 1:landingStudyParameters.seedCount
+    data = shipland.aircraft.landingData(parameters, seed);
+    for nameIndex = 1:numel(names)
+        flights{nameIndex, seed} = shipland.aircraft.flyLandings(data, start_s, ...
+            strategies.(names{nameIndex}), parameters, seed);
     end
-    if seed <= s.sweepSeedCount
-        for k = 1:numel(s.levelHeightSweep_m)
-            q = p;
-            q.guidance.levelHeight_m = s.levelHeightSweep_m(k);
-            sweep{k, seed} = shipland.aircraft.flyLandings(data, start_s, strategies.complete, q, seed);
+    if seed <= landingStudyParameters.sweepSeedCount
+        for levelHeightIndex = 1:numel(landingStudyParameters.levelHeightSweep_m)
+            variant = parameters;
+            variant.guidance.levelHeight_m = ...
+                landingStudyParameters.levelHeightSweep_m(levelHeightIndex);
+            sweep{levelHeightIndex, seed} = shipland.aircraft.flyLandings(data, start_s, ...
+                strategies.complete, variant, seed);
         end
     end
-    fprintf('landing seed %2d: %d of %d inside the limits\n', seed, sum(flights{end, seed}.inLimits), s.landingsPerSea);
+    fprintf('landing seed %2d: %d of %d inside the limits\n', seed, ...
+        sum(flights{end, seed}.inLimits), landingStudyParameters.landingsPerSea);
 end
-study.parameters = p;
+study.parameters = parameters;
 study.names = names;
-for k = 1:numel(names)
-    study.flights.(names{k}) = joinFlights(flights(k, :));
+for nameIndex = 1:numel(names)
+    study.flights.(names{nameIndex}) = joinFlights(flights(nameIndex, :));
 end
-for k = 1:numel(s.levelHeightSweep_m)
-    study.levelSweep(k) = joinFlights(sweep(k, :));
+for levelHeightIndex = 1:numel(landingStudyParameters.levelHeightSweep_m)
+    study.levelSweep(levelHeightIndex) = joinFlights(sweep(levelHeightIndex, :));
 end
 end
 
 function all = joinFlights(parts)
-fields = {'landed', 'inLimits', 'duration_s', 'closingSpeed_mps', 'offset_m', 'slidingSpeed_mps', 'tilt_rad', 'aborts'};
-for f = fields
-    values = cellfun(@(r) r.(f{1}), parts, 'UniformOutput', false);
-    all.(f{1}) = [values{:}];
+fields = {'landed', 'inLimits', 'duration_s', 'closingSpeed_mps', 'offset_m', ...
+    'slidingSpeed_mps', 'tilt_rad', 'aborts'};
+for field = fields
+    values = cellfun(@(part) part.(field{1}), parts, 'UniformOutput', false);
+    all.(field{1}) = [values{:}];
 end
 end

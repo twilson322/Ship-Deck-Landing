@@ -1,12 +1,13 @@
-function [arrival, outages] = linkArrivals(sendTime, p, seed)
-%LINKARRIVALS When each ship data packet sent at sendTime (s) reaches the aircraft, or Inf if it is lost.
-%   Latency is p.navigation.latencyBase_s plus an exponentially distributed delay with mean
-%   p.navigation.latencyJitterMean_s, so a slow packet can arrive after the one sent after it. Each
-%   packet is also lost with probability p.navigation.lossProbability, and every packet sent during an
-%   outage is lost. Outages start at random at p.navigation.outageRate_perMinute and last an
-%   exponentially distributed time with mean p.navigation.outageMeanDuration_s. outages holds the start
-%   and end time of each outage, one row each.
-nav = p.navigation;
+function [arrival, outages] = linkArrivals(sendTime, parameters, seed)
+%LINKARRIVALS When each ship data packet sent at sendTime (s) reaches the aircraft, or Inf if it is
+%   lost. Latency is parameters.navigation.latencyBase_s plus an exponentially distributed delay
+%   with mean parameters.navigation.latencyJitterMean_s, so a slow packet can arrive after the one
+%   sent after it. Each packet is also lost with probability parameters.navigation.lossProbability,
+%   and every packet sent during an outage is lost. Outages start at random at
+%   parameters.navigation.outageRate_perMinute and last an exponentially distributed time with mean
+%   parameters.navigation.outageMeanDuration_s. outages holds the start and end time of each outage,
+%   one row each.
+nav = parameters.navigation;
 linkStream = 2;
 state = shipland.random.seedStream(seed, linkStream);
 count = numel(sendTime);
@@ -24,8 +25,8 @@ if nav.outageRate_perMinute > 0
     durations = -nav.outageMeanDuration_s * log(draws(expected + 1:end));
     inside = find(starts <= sendTime(end));
     outages = [starts(inside), starts(inside) + durations(inside)];
-    for k = 1:size(outages, 1)
-        arrival(sendTime >= outages(k, 1) & sendTime < outages(k, 2)) = inf;
+    for outageIndex = 1:size(outages, 1)
+        arrival(sendTime >= outages(outageIndex, 1) & sendTime < outages(outageIndex, 2)) = inf;
     end
 end
 end

@@ -1,7 +1,7 @@
 function testParameterValidation()
 %The default parameters pass, and each out-of-range value is rejected with a message naming it.
-p = shipland.defaultParameters();
-shipland.validateParameters(p);
+parameters = shipland.defaultParameters();
+shipland.validateParameters(parameters);
 cases = {
     'sea.significantWaveHeight_m', 0
     'sea.peakEnhancement', 0.5
@@ -16,16 +16,18 @@ cases = {
     'study.spectrumSegment_s', 2000
     'study.sliceCounts', [200, 5]
 };
-for k = 1:size(cases, 1)
-    path = strsplit(cases{k, 1}, '.');
-    bad = p;
-    bad.(path{1}).(path{2}) = cases{k, 2};
+for caseIndex = 1:size(cases, 1)
+    path = strsplit(cases{caseIndex, 1}, '.');
+    bad = parameters;
+    bad.(path{1}).(path{2}) = cases{caseIndex, 2};
     try
         shipland.validateParameters(bad);
         rejected = false;
     catch caught
-        rejected = strcmp(caught.identifier, 'shipland:badParameter') && ~isempty(strfind(caught.message, path{2}));
+        rejected = strcmp(caught.identifier, 'shipland:badParameter') && ...
+            ~isempty(strfind(caught.message, path{2}));
     end
-    assert(rejected, '%s = %s was not rejected with a message naming it', cases{k, 1}, mat2str(cases{k, 2}));
+    assert(rejected, '%s = %s was not rejected with a message naming it', cases{caseIndex, 1}, ...
+        mat2str(cases{caseIndex, 2}));
 end
 end
