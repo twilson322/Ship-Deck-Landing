@@ -1,5 +1,5 @@
 {
-  "summary": "A simulated drone that lands on a ship in heavy waves and makes {followLevelInside}% good landings, up from {steadyInside}%.",
+  "summary": "A simulated drone that lands on a moving ship in heavy waves. {followLevelInside}% of its landings are good, up from {steadyInside}% for a simple descent.",
   "coverAlt": "A frigate on a cobalt sea with the landing drone hovering over its flight deck",
   "dek": "Landing on a ship in a storm is hard, because the deck rises, falls and tilts the whole time. I simulated the waves, the ship and a {aircraftMass} kg drone that has to land on it. The drone gets the deck's motion by radio and lands when the deck is nearly level.",
   "figures": [
@@ -17,7 +17,7 @@
     },
     {
       "value": "{timestampHeightCm} cm",
-      "label": "typical error in knowing how high the deck is, although the radio data arrives late"
+      "label": "typical error in the estimated deck height, although the radio data arrives late"
     }
   ],
   "deckIntro": "Land the drone yourself. Switch its abilities on and off, set the wind and press Land. A landing is good if the drone is slow, close to the mark and not too tilted.",
@@ -36,11 +36,11 @@
       "text": "To stay in place in wind, a drone has to lean into it. A leaning drone does not land flat. So in the last {levelHeightCm} cm it stops leaning and sets down level."
     },
     {
-      "heading": "Old News by Radio",
+      "heading": "Correcting for Radio Delay",
       "text": "The ship sends its position {packetRate} times a second, but the messages arrive late, out of order or not at all. Each one carries the time it was measured. The drone uses that to work out where the deck is now."
     },
     {
-      "heading": "Picking the Moment",
+      "heading": "Choosing When to Land",
       "text": "The drone looks at the last {window} s of motion and predicts the next {horizon} s. If the deck will be too tilted, it waits."
     }
   ],
@@ -105,7 +105,7 @@
       "chart": "@levelHeight"
     },
     {
-      "heading": "Using the Time Stamp",
+      "heading": "Using the Time Stamps",
       "text": [
         "If the drone uses each message as if it were new, it is off by {holdHeightCm} cm. If it uses the time stamp to work out what has happened since, it is off by {timestampHeightCm} cm."
       ],
@@ -119,7 +119,7 @@
       "chart": "@latency"
     },
     {
-      "heading": "How Far Ahead It Can See",
+      "heading": "How Far Ahead It Can Predict",
       "text": [
         "The further ahead the drone predicts, the less certain it is. After {descentDuration} s, which is how long a landing takes, the error is {riseError}%. Assuming that nothing changes gives {persistError}%."
       ],
@@ -153,13 +153,13 @@
       "fix": "Their spacing is now random, and the sea never repeats."
     },
     {
-      "title": "A Short Test Fooled Me",
+      "title": "A Short Test Gave the Wrong Result",
       "symptom": "After a 200-second test, one of the radio methods looked best.",
       "cause": "Long radio failures are rare, and that short test had none.",
       "fix": "I now test {navSeeds} seas of {navMinutes} minutes each. The same method came out worst."
     },
     {
-      "title": "A Faster Program Was Wrong",
+      "title": "A Faster Version Had a Bug",
       "symptom": "I sped up the wave calculation, and suddenly the random sea seemed to repeat.",
       "cause": "The faster version forgot the start time and always began at zero.",
       "fix": "It now keeps the start time, and a test compares it with the slow version."
