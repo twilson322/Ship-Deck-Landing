@@ -1,7 +1,7 @@
 {
  "summary": "A simulated drone that lands on a ship in heavy waves and makes {followLevelInside}% good landings, up from {steadyInside}%.",
  "coverAlt": "A frigate on a cobalt sea with the landing drone hovering over its flight deck",
- "dek": "Landing on a ship in a storm is hard, because the deck rises, falls and tilts the whole time. I simulated the waves, the ship and a {aircraftMass} kg drone that has to land on it. The drone follows the deck's motion by radio and picks its moment.",
+ "dek": "Landing on a ship in a storm is hard, because the deck rises, falls and tilts the whole time. I simulated the waves, the ship and a {aircraftMass} kg drone that has to land on it. The drone gets the deck's motion by radio and lands when the deck is nearly level.",
  "figures": [
   {
    "value": "{followLevelInside}%",
@@ -84,14 +84,14 @@
  ],
  "results": [
   {
-   "heading": "Two Tricks Make the Difference",
+   "heading": "Moving with the Deck and Leveling Out Help Most",
    "text": [
-    "I simulated {flightCount} landings for each way of flying. Coming down slowly and hoping for the best works {steadyInside}% of the time. Moving with the deck and leveling out works {followLevelInside}% of the time."
+    "I simulated {flightCount} landings for each way of flying. Coming down slowly without watching the deck works {steadyInside}% of the time. Moving with the deck and leveling out works {followLevelInside}% of the time."
    ],
    "chart": "@strategyTable"
   },
   {
-   "heading": "Waiting Pays Off in Big Waves",
+   "heading": "Waiting Helps in Waves over 5 m",
    "text": [
     "In {heavyWaves} m waves, picking the right moment raises good landings from {heavyFollow}% to {heavyComplete}%. In {hugeWaves} m waves it goes from {hugeFollow}% to {hugeComplete}%. In smaller waves it hardly matters."
    ],
@@ -112,7 +112,7 @@
    "chart": "@navigationTable"
   },
   {
-   "heading": "Even a Very Slow Radio Is Fine",
+   "heading": "A Radio Delay of Half a Second Is Fine",
    "text": [
     "With messages {slowLatency} s late, the method that uses time stamps is off by {slowTimestampCm} cm. The one that ignores them is off by {slowArrivalCm} cm."
    ],
