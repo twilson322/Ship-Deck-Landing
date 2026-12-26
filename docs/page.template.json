@@ -1,199 +1,199 @@
 {
- "summary": "A simulated drone that lands on a ship in heavy waves and makes {followLevelInside}% good landings, up from {steadyInside}%.",
- "coverAlt": "A frigate on a cobalt sea with the landing drone hovering over its flight deck",
- "dek": "Landing on a ship in a storm is hard, because the deck rises, falls and tilts the whole time. I simulated the waves, the ship and a {aircraftMass} kg drone that has to land on it. The drone gets the deck's motion by radio and lands when the deck is nearly level.",
- "figures": [
-  {
-   "value": "{followLevelInside}%",
-   "label": "good landings when the drone moves with the deck and levels out just above it"
-  },
-  {
-   "value": "{steadyInside}%",
-   "label": "good landings when it just comes down slowly and ignores the deck"
-  },
-  {
-   "value": "{completeClosing99} m/s",
-   "label": "speed at touchdown that 99% of landings stay under. My limit was {limit} m/s, a slow walk"
-  },
-  {
-   "value": "{timestampHeightCm} cm",
-   "label": "typical error in knowing how high the deck is, although the radio data arrives late"
-  }
- ],
- "deckIntro": "Land the drone yourself. Switch its abilities on and off, set the wind and press Land. A landing is good if the drone is slow, close to the mark and not too tilted.",
- "deckNote": "A good landing is slower than {limit} m/s, slides less than {slidingLimit} m/s, is within {positionLimit} m of the mark and tilted by less than {tiltLimit}°. Drag to look around and scroll to zoom.",
- "story": [
-  {
-   "heading": "Why It Is Hard",
-   "text": "In heavy waves a ship goes up and down, leans to the side and tips forward and back, all at once. The landing spot is near the back, so it moves by meters. If the drone comes down while the deck comes up, they hit hard."
-  },
-  {
-   "heading": "Moving with the Deck",
-   "text": "The drone copies the deck's motion, like stepping onto an escalator at its own speed. From the drone's view the deck then stands still, and it can come down gently."
-  },
-  {
-   "heading": "Leveling Out",
-   "text": "To stay in place in wind, a drone has to lean into it. A leaning drone does not land flat. So in the last {levelHeightCm} cm it stops leaning and sets down level."
-  },
-  {
-   "heading": "Old News by Radio",
-   "text": "The ship sends its position {packetRate} times a second, but the messages arrive late, out of order or not at all. Each one carries the time it was measured. The drone uses that to work out where the deck is now."
-  },
-  {
-   "heading": "Picking the Moment",
-   "text": "The drone looks at the last {window} s of motion and predicts the next {horizon} s. If the deck will be too tilted, it waits."
-  }
- ],
- "aircraft": [
-  "The drone weighs {aircraftMass} kg and is about 2.6 m across. Its four rotors can lift {thrustToWeight} times its weight. The simulation includes a {windSpeed} m/s wind and the rough air behind the ship.",
-  "Its computer corrects its position and tilt {controlRate} times a second. It knows its own position to about {ownError} cm."
- ],
- "aircraftLabels": [
-  [
-   "body",
-   "Body"
+  "summary": "A simulated drone that lands on a ship in heavy waves and makes {followLevelInside}% good landings, up from {steadyInside}%.",
+  "coverAlt": "A frigate on a cobalt sea with the landing drone hovering over its flight deck",
+  "dek": "Landing on a ship in a storm is hard, because the deck rises, falls and tilts the whole time. I simulated the waves, the ship and a {aircraftMass} kg drone that has to land on it. The drone gets the deck's motion by radio and lands when the deck is nearly level.",
+  "figures": [
+    {
+      "value": "{followLevelInside}%",
+      "label": "good landings when the drone moves with the deck and levels out just above it"
+    },
+    {
+      "value": "{steadyInside}%",
+      "label": "good landings when it just comes down slowly and ignores the deck"
+    },
+    {
+      "value": "{completeClosing99} m/s",
+      "label": "speed at touchdown that 99% of landings stay under. My limit was {limit} m/s, a slow walk"
+    },
+    {
+      "value": "{timestampHeightCm} cm",
+      "label": "typical error in knowing how high the deck is, although the radio data arrives late"
+    }
   ],
-  [
-   "battery",
-   "Battery"
+  "deckIntro": "Land the drone yourself. Switch its abilities on and off, set the wind and press Land. A landing is good if the drone is slow, close to the mark and not too tilted.",
+  "deckNote": "A good landing is slower than {limit} m/s, slides less than {slidingLimit} m/s, is within {positionLimit} m of the mark and tilted by less than {tiltLimit}°. Drag to look around and scroll to zoom.",
+  "story": [
+    {
+      "heading": "Why It Is Hard",
+      "text": "In heavy waves a ship goes up and down, leans to the side and tips forward and back, all at once. The landing spot is near the back, so it moves by meters. If the drone comes down while the deck comes up, they hit hard."
+    },
+    {
+      "heading": "Moving with the Deck",
+      "text": "The drone copies the deck's motion, like stepping onto an escalator at its own speed. From the drone's view the deck then stands still, and it can come down gently."
+    },
+    {
+      "heading": "Leveling Out",
+      "text": "To stay in place in wind, a drone has to lean into it. A leaning drone does not land flat. So in the last {levelHeightCm} cm it stops leaning and sets down level."
+    },
+    {
+      "heading": "Old News by Radio",
+      "text": "The ship sends its position {packetRate} times a second, but the messages arrive late, out of order or not at all. Each one carries the time it was measured. The drone uses that to work out where the deck is now."
+    },
+    {
+      "heading": "Picking the Moment",
+      "text": "The drone looks at the last {window} s of motion and predicts the next {horizon} s. If the deck will be too tilted, it waits."
+    }
   ],
-  [
-   "arm",
-   "Arm"
+  "aircraft": [
+    "The drone weighs {aircraftMass} kg and is about 2.6 m across. Its four rotors can lift {thrustToWeight} times its weight. The simulation includes a {windSpeed} m/s wind and the rough air behind the ship.",
+    "Its computer corrects its position and tilt {controlRate} times a second. It knows its own position to about {ownError} cm."
   ],
-  [
-   "motor",
-   "Motor"
+  "aircraftLabels": [
+    [
+      "body",
+      "Body"
+    ],
+    [
+      "battery",
+      "Battery"
+    ],
+    [
+      "arm",
+      "Arm"
+    ],
+    [
+      "motor",
+      "Motor"
+    ],
+    [
+      "propeller",
+      "Propeller"
+    ],
+    [
+      "landingGear",
+      "Landing Skids"
+    ],
+    [
+      "gnss",
+      "GNSS Antenna"
+    ],
+    [
+      "sensor",
+      "Downward Camera"
+    ]
   ],
-  [
-   "propeller",
-   "Propeller"
+  "results": [
+    {
+      "heading": "Moving with the Deck and Leveling Out Help Most",
+      "text": [
+        "I simulated {flightCount} landings for each way of flying. Coming down slowly without watching the deck works {steadyInside}% of the time. Moving with the deck and leveling out works {followLevelInside}% of the time."
+      ],
+      "chart": "@strategyTable"
+    },
+    {
+      "heading": "Waiting Helps in Waves over 5 m",
+      "text": [
+        "In {heavyWaves} m waves, picking the right moment raises good landings from {heavyFollow}% to {heavyComplete}%. In {hugeWaves} m waves it goes from {hugeFollow}% to {hugeComplete}%. In smaller waves it hardly matters."
+      ],
+      "chart": "@seaStates"
+    },
+    {
+      "heading": "When to Level Out",
+      "text": [
+        "Too early and the wind pushes the drone sideways. Too late and it lands tilted. {levelHeightCm} cm above the deck works best."
+      ],
+      "chart": "@levelHeight"
+    },
+    {
+      "heading": "Using the Time Stamp",
+      "text": [
+        "If the drone uses each message as if it were new, it is off by {holdHeightCm} cm. If it uses the time stamp to work out what has happened since, it is off by {timestampHeightCm} cm."
+      ],
+      "chart": "@navigationTable"
+    },
+    {
+      "heading": "A Radio Delay of Half a Second Is Fine",
+      "text": [
+        "With messages {slowLatency} s late, the method that uses time stamps is off by {slowTimestampCm} cm. The one that ignores them is off by {slowArrivalCm} cm."
+      ],
+      "chart": "@latency"
+    },
+    {
+      "heading": "How Far Ahead It Can See",
+      "text": [
+        "The further ahead the drone predicts, the less certain it is. After {descentDuration} s, which is how long a landing takes, the error is {riseError}%. Assuming that nothing changes gives {persistError}%."
+      ],
+      "chart": "@predictionError"
+    },
+    {
+      "heading": "The Waves Are Realistic",
+      "text": [
+        "The simulated sea adds up {waveCount} waves. Their sizes match a standard description of stormy seas, measured in the North Sea, to within {spectrumDifference}%."
+      ],
+      "chart": "@spectrum"
+    }
   ],
-  [
-   "landingGear",
-   "Landing Skids"
+  "log": [
+    {
+      "title": "Predicting Was Not Enough",
+      "symptom": "In a simple test, prediction gave {successPredictor}% good landings. With the full drone it gave about half of that.",
+      "cause": "The simple test assumed that a landing always takes the same time. It depends on where the deck is.",
+      "fix": "The drone now moves with the deck. It uses the prediction only to avoid moments when the deck is too tilted."
+    },
+    {
+      "title": "The Drone Itself Was Tilted",
+      "symptom": "{followTiltFail}% of landings were too tilted, although the deck was fine.",
+      "cause": "I had forgotten that the drone leans about 5° into the wind.",
+      "fix": "It now levels out in the last {levelHeightCm} cm. That cut the tilted landings to {levelTiltFail}%."
+    },
+    {
+      "title": "My Waves Repeated Themselves",
+      "symptom": "The same groups of waves came back every {repeatMinutes} minutes.",
+      "cause": "I had spaced the waves evenly, and evenly spaced waves always line up again.",
+      "fix": "Their spacing is now random, and the sea never repeats."
+    },
+    {
+      "title": "A Short Test Fooled Me",
+      "symptom": "After a 200-second test, one of the radio methods looked best.",
+      "cause": "Long radio failures are rare, and that short test had none.",
+      "fix": "I now test {navSeeds} seas of {navMinutes} minutes each. The same method came out worst."
+    },
+    {
+      "title": "A Faster Program Was Wrong",
+      "symptom": "I sped up the wave calculation, and suddenly the random sea seemed to repeat.",
+      "cause": "The faster version forgot the start time and always began at zero.",
+      "fix": "It now keeps the start time, and a test compares it with the slow version."
+    }
   ],
-  [
-   "gnss",
-   "GNSS Antenna"
+  "testIntro": "{testCount} automated checks cover the parts that the results depend on. These are the main ones.",
+  "tests": [
+    "The simulated waves have the right height and rhythm.",
+    "The ship moves as the formulas predict, for waves from every side.",
+    "The fast wave calculation equals the slow one.",
+    "The prediction is exact for a motion that can be predicted exactly.",
+    "Late or mixed-up messages lead to the same answer as messages on time.",
+    "Without thrust, the drone falls like a stone.",
+    "The rotors never get a command beyond their limits.",
+    "Following a deck that moves up and down gives a gentle landing."
   ],
-  [
-   "sensor",
-   "Downward Camera"
-  ]
- ],
- "results": [
-  {
-   "heading": "Moving with the Deck and Leveling Out Help Most",
-   "text": [
-    "I simulated {flightCount} landings for each way of flying. Coming down slowly without watching the deck works {steadyInside}% of the time. Moving with the deck and leveling out works {followLevelInside}% of the time."
-   ],
-   "chart": "@strategyTable"
-  },
-  {
-   "heading": "Waiting Helps in Waves over 5 m",
-   "text": [
-    "In {heavyWaves} m waves, picking the right moment raises good landings from {heavyFollow}% to {heavyComplete}%. In {hugeWaves} m waves it goes from {hugeFollow}% to {hugeComplete}%. In smaller waves it hardly matters."
-   ],
-   "chart": "@seaStates"
-  },
-  {
-   "heading": "When to Level Out",
-   "text": [
-    "Too early and the wind pushes the drone sideways. Too late and it lands tilted. {levelHeightCm} cm above the deck works best."
-   ],
-   "chart": "@levelHeight"
-  },
-  {
-   "heading": "Using the Time Stamp",
-   "text": [
-    "If the drone uses each message as if it were new, it is off by {holdHeightCm} cm. If it uses the time stamp to work out what has happened since, it is off by {timestampHeightCm} cm."
-   ],
-   "chart": "@navigationTable"
-  },
-  {
-   "heading": "A Radio Delay of Half a Second Is Fine",
-   "text": [
-    "With messages {slowLatency} s late, the method that uses time stamps is off by {slowTimestampCm} cm. The one that ignores them is off by {slowArrivalCm} cm."
-   ],
-   "chart": "@latency"
-  },
-  {
-   "heading": "How Far Ahead It Can See",
-   "text": [
-    "The further ahead the drone predicts, the less certain it is. After {descentDuration} s, which is how long a landing takes, the error is {riseError}%. Assuming that nothing changes gives {persistError}%."
-   ],
-   "chart": "@predictionError"
-  },
-  {
-   "heading": "The Waves Are Realistic",
-   "text": [
-    "The simulated sea adds up {waveCount} waves. Their sizes match a standard description of stormy seas, measured in the North Sea, to within {spectrumDifference}%."
-   ],
-   "chart": "@spectrum"
-  }
- ],
- "log": [
-  {
-   "title": "Predicting Was Not Enough",
-   "symptom": "In a simple test, prediction gave {successPredictor}% good landings. With the full drone it gave about half of that.",
-   "cause": "The simple test assumed that a landing always takes the same time. It depends on where the deck is.",
-   "fix": "The drone now moves with the deck. It uses the prediction only to avoid moments when the deck is too tilted."
-  },
-  {
-   "title": "The Drone Itself Was Tilted",
-   "symptom": "{followTiltFail}% of landings were too tilted, although the deck was fine.",
-   "cause": "I had forgotten that the drone leans about 5° into the wind.",
-   "fix": "It now levels out in the last {levelHeightCm} cm. That cut the tilted landings to {levelTiltFail}%."
-  },
-  {
-   "title": "My Waves Repeated Themselves",
-   "symptom": "The same groups of waves came back every {repeatMinutes} minutes.",
-   "cause": "I had spaced the waves evenly, and evenly spaced waves always line up again.",
-   "fix": "Their spacing is now random, and the sea never repeats."
-  },
-  {
-   "title": "A Short Test Fooled Me",
-   "symptom": "After a 200-second test, one of the radio methods looked best.",
-   "cause": "Long radio failures are rare, and that short test had none.",
-   "fix": "I now test {navSeeds} seas of {navMinutes} minutes each. The same method came out worst."
-  },
-  {
-   "title": "A Faster Program Was Wrong",
-   "symptom": "I sped up the wave calculation, and suddenly the random sea seemed to repeat.",
-   "cause": "The faster version forgot the start time and always began at zero.",
-   "fix": "It now keeps the start time, and a test compares it with the slow version."
-  }
- ],
- "testIntro": "{testCount} automated checks cover the parts that the results depend on. These are the main ones.",
- "tests": [
-  "The simulated waves have the right height and rhythm.",
-  "The ship moves as the formulas predict, for waves from every side.",
-  "The fast wave calculation equals the slow one.",
-  "The prediction is exact for a motion that can be predicted exactly.",
-  "Late or mixed-up messages lead to the same answer as messages on time.",
-  "Without thrust, the drone falls like a stone.",
-  "The rotors never get a command beyond their limits.",
-  "Following a deck that moves up and down gives a gentle landing."
- ],
- "notes": [
-  {
-   "heading": "Where the Numbers Come From",
-   "text": "A script reads every number on this page from saved simulation results."
-  },
-  {
-   "heading": "The Landing Above",
-   "text": "It is the same drone and controller, rewritten for your browser and checked against the original. There it knows exactly where the deck is."
-  },
-  {
-   "heading": "What Is Left Out",
-   "text": "The ship is a simple box that does not turn or drift. A landing ends at the first touch, so bouncing is not included."
-  },
-  {
-   "heading": "References",
-   "text": "Hasselmann and others (1973), the JONSWAP wave description. Tucker, Challenor and Carter (1984), on simulating random seas. L'Ecuyer (1999), random numbers. Kalman (1960), the Kalman filter."
-  }
- ],
- "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('prediction')   % about 6 minutes\nrunStudy('navigation')   % about 6 minutes\nrunStudy('landing')      % about 40 minutes\nrunStudy('seaStates')    % about 60 minutes\nrunStudy('demo')         % under a minute\nrunStudy('sea')          % about 15 minutes\nrunStudy('directions')   % about 5 minutes\nrunStudy('components')   % about 10 minutes",
- "navIntro": "The radio data arrives about {meanLatencyMs} ms late, and some never arrives. Each ring shows where one method believes the landing spot is right now. Choose a slower radio and watch some of them fall behind."
+  "notes": [
+    {
+      "heading": "Where the Numbers Come From",
+      "text": "A script reads every number on this page from saved simulation results."
+    },
+    {
+      "heading": "The Landing Above",
+      "text": "It is the same drone and controller, rewritten for your browser and checked against the original. There it knows exactly where the deck is."
+    },
+    {
+      "heading": "What Is Left Out",
+      "text": "The ship is a simple box that does not turn or drift. A landing ends at the first touch, so bouncing is not included."
+    },
+    {
+      "heading": "References",
+      "text": "Hasselmann and others (1973), the JONSWAP wave description. Tucker, Challenor and Carter (1984), on simulating random seas. L'Ecuyer (1999), random numbers. Kalman (1960), the Kalman filter."
+    }
+  ],
+  "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('prediction')   % about 6 minutes\nrunStudy('navigation')   % about 6 minutes\nrunStudy('landing')      % about 40 minutes\nrunStudy('seaStates')    % about 60 minutes\nrunStudy('demo')         % under a minute\nrunStudy('sea')          % about 15 minutes\nrunStudy('directions')   % about 5 minutes\nrunStudy('components')   % about 10 minutes",
+  "navIntro": "The radio data arrives about {meanLatencyMs} ms late, and some never arrives. Each ring shows where one method believes the landing spot is right now. Choose a slower radio and watch some of them fall behind."
 }
